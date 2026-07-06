@@ -42,6 +42,15 @@ z$title <- gsub("’", "'", z$title)
 zframe <- select(as.data.frame(z), -abstract)
 zframe$lowtitle <- str_to_lower(zframe$title)
 
+# Normalize dashes so join keys match regardless of encoding:
+# collapse en-dash, em-dash, and runs of hyphens to a single ASCII hyphen
+normalize_dashes <- function(x) {
+    x <- gsub("[\u2013\u2014]", "-", x) # en-dash / em-dash -> hyphen
+    x <- gsub("-{2,}", "-", x) # double (or more) hyphens -> single
+    x
+}
+zframe$lowtitle <- normalize_dashes(zframe$lowtitle)
+
 # Import the local bibtex file and convert to data.frame
 l <- ReadBib(bibfile, check = "warn", .Encoding = "UTF-8")
 # clean paper titles
@@ -52,18 +61,29 @@ l$title <- gsub("``|''", '"', l$title)
 # for an unknown reason the local abstract handles special characters better
 lframe <- select(as.data.frame(l), title, file, abstract)
 lframe$lowtitle <- str_to_lower(lframe$title)
+lframe$lowtitle <- normalize_dashes(lframe$lowtitle)
 
 #join dataframes to get nice formatting from zotero + filenames from local
 #mypubs <- left_join(zframe,lframe) # This used to work but recently caused errors. It would not match on citation key
 
-
-
 mypubs <- left_join(zframe, select(lframe, -title), by = "lowtitle") # matching by title prevents problems with citation keys
+
+# Warn about any Zotero records that failed to match a local file.
+# Usually caused by a title mismatch (special characters, dashes, quotes).
+unmatched <- mypubs$title[is.na(mypubs$file)]
+if (length(unmatched) > 0) {
+    warning(
+        "No local file matched for ",
+        length(unmatched),
+        " record(s):\n  - ",
+        paste(unmatched, collapse = "\n  - "),
+        call. = FALSE
+    )
+}
 
 # debugging title matching
 #c <- data.frame(online=sort(zframe$lowtitle),local=sort(lframe$lowtitle))
 #c$match <- c$online==c$local
-
 
 #code to remove bibTex and text formatting errors
 mypubs$journal <- gsub('\\', '', mypubs$journal, fixed = TRUE)
