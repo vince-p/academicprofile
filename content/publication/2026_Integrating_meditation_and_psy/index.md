@@ -1,6 +1,6 @@
 +++
 title = "Integrating meditation and psychedelics knowledge to identify core neurocognitive mechanisms of minimal selfhood"
-date = "2026-01-01"
+date = "2026-08-01"
 publishdate = "2000-01-01"
 authors = ["Amber Bunting", "Erik D. Reichle", "Vince Polito"]
 publication_types = ["2"]
