@@ -6,3 +6,6 @@
 resources/
 public/
 .gitignore
+.quarto/project-cache/deno-kv-file
+.quarto/project-cache/deno-kv-file-shm
+.quarto/project-cache/deno-kv-file-wal
